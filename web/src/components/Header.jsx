@@ -21,7 +21,7 @@ export default function Header() {
         <LogoPlaceholder />
         <nav className="hidden items-center gap-8 md:flex">
           {nav.map((item) => (
-            <Link key={item.href} href={item.href} className="no-underline focus-ring rounded-full text-sm uppercase tracking-[0.18em] text-white/78 transition no-underline hover:text-white">
+            <Link key={item.href} href={item.href} style={{color: '#fff'}} className="no-underline focus-ring rounded-full text-sm uppercase tracking-[0.18em] text-white/78 transition no-underline hover:text-white">
               {item.label}
             </Link>
           ))}
