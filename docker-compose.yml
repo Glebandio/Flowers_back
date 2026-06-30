@@ -1,0 +1,58 @@
+services:
+  web:
+    build:
+      context: ./web
+      args:
+        INTERNAL_API_BASE_URL: http://api:8000
+        NEXT_PUBLIC_API_BASE_URL: http://109.172.36.137:8000
+    environment:
+      INTERNAL_API_BASE_URL: http://api:8000
+      NEXT_PUBLIC_API_BASE_URL: http://109.172.36.137:8000
+    ports:
+      - "3001:3000"
+    depends_on:
+      - api
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_BASE_URL: http://109.172.36.137:8000
+    ports:
+      - "3000:80"
+    depends_on:
+      - api
+
+  api:
+    build: .
+    command: gunicorn flower_shop.wsgi:application --bind 0.0.0.0:8000
+    env_file:
+      - .env.example
+    volumes:
+      - .:/app
+      - media_data:/app/media
+      - static_data:/app/staticfiles
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: flowers
+      POSTGRES_USER: flowers
+      POSTGRES_PASSWORD: flowers
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U flowers -d flowers"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres_data:
+  media_data:
+  static_data:

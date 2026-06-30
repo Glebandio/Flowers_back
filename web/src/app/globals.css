@@ -1,0 +1,124 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@font-face {
+  font-family: "Gotham Pro Medium";
+  src: local("Gotham Pro Medium");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Gardens CM";
+  src: local("Gardens CM");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --font-gotham: "Gotham Pro Medium";
+  --font-gardens: "Gardens CM";
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: rgb(255 247 244);
+  color: rgb(46 26 20);
+  font-family: var(--font-gotham), Arial, sans-serif;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+.container-x {
+  width: min(100% - 32px, 1240px);
+  margin-inline: auto;
+}
+
+.gardens {
+  font-family: var(--font-gardens), Georgia, serif;
+}
+
+.soft-grid {
+  background-image:
+    linear-gradient(rgb(46 26 20 / 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(46 26 20 / 0.06) 1px, transparent 1px);
+  background-size: 42px 42px;
+}
+
+.focus-ring:focus-visible {
+  outline: 3px solid rgb(255 130 140 / 0.55);
+  outline-offset: 3px;
+}
+
+.styled-select {
+  appearance: none;
+  background-image:
+    linear-gradient(45deg, transparent 50%, rgb(46 26 20) 50%),
+    linear-gradient(135deg, rgb(46 26 20) 50%, transparent 50%);
+  background-position:
+    calc(100% - 18px) 50%,
+    calc(100% - 12px) 50%;
+  background-size: 6px 6px, 6px 6px;
+  background-repeat: no-repeat;
+  padding-right: 42px;
+}
+
+.feature-swiper {
+  overflow: hidden;
+  width: 100%;
+  padding: 4px 2px 34px;
+}
+
+.feature-swiper .swiper-wrapper {
+  align-items: stretch;
+}
+
+.feature-swiper .swiper-slide {
+  height: auto;
+}
+
+.hero-swiper .swiper-slide {
+  height: auto;
+}
+
+.hero-swiper .swiper-slide:not(.swiper-slide-active) {
+  pointer-events: none;
+}
+
+.hero-swiper .swiper-pagination {
+  bottom: 36px !important;
+}
+
+.hero-swiper .swiper-pagination-bullet {
+  width: 34px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.55);
+  opacity: 1;
+  transition: width 300ms ease, background 300ms ease;
+}
+
+.hero-swiper .swiper-pagination-bullet-active {
+  width: 58px;
+  background: rgb(255 130 140);
+}
+
+.swiper-slide {
+  transition: opacity 700ms ease, transform 700ms ease;
+}

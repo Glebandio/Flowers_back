@@ -1,0 +1,173 @@
+ИНСТРУКЦИЯ ПО ВЫГРУЗКЕ ПРОЕКТА НА СЕРВЕР
+
+IP сервера:
+109.172.36.137
+
+После запуска должно открываться:
+- Клиентский сайт: http://109.172.36.137:3001
+- React админка: http://109.172.36.137:3000
+- API Django: http://109.172.36.137:8000
+- Swagger: http://109.172.36.137:8000/api/docs/
+- Django admin: http://109.172.36.137:8000/django-admin/
+
+
+1. Установить Docker, Docker Compose и Git
+
+Проверить:
+
+docker --version
+docker compose version
+git --version
+
+
+2. Загрузить проект через Git
+
+cd /var/www
+git clone ССЫЛКА_НА_ТВОЙ_РЕПОЗИТОРИЙ flowers
+cd flowers
+
+
+3. Проверить настройки
+
+В проекте уже прописан IP 109.172.36.137 в файлах:
+- .env.example
+- docker-compose.yml
+
+Если IP сервера поменяется, замени 109.172.36.137 на новый IP в этих двух файлах.
+
+Для простого запуска по IP оставь:
+
+DJANGO_DEBUG=True
+
+Так Django будет отдавать media-файлы товаров через порт 8000.
+
+
+4. Открыть порты на сервере
+
+Если используется ufw:
+
+sudo ufw allow 3001
+sudo ufw allow 3000
+sudo ufw allow 8000
+sudo ufw reload
+
+
+5. Собрать и запустить контейнеры
+
+docker compose up -d --build
+
+Проверить:
+
+docker compose ps
+
+Должны быть Up:
+- db
+- api
+- web
+- frontend
+
+
+6. Применить миграции
+
+docker compose exec api python manage.py migrate
+
+
+7. Восстановить тестовую базу
+
+В репозитории есть дамп:
+
+backups/flowers_dump.sql
+
+Восстановить его:
+
+docker compose exec -T db psql -U flowers -d flowers < backups/flowers_dump.sql
+
+После восстановления на всякий случай еще раз применить миграции:
+
+docker compose exec api python manage.py migrate
+
+
+8. Восстановить media-файлы товаров
+
+В репозитории есть папка:
+
+backups/media_seed
+
+Скопировать ее в контейнер API:
+
+docker compose cp backups/media_seed/. api:/app/media/
+
+Проверить, что файлы есть:
+
+docker compose exec api find /app/media -type f
+
+
+9. Собрать статику Django
+
+docker compose exec api python manage.py collectstatic --noinput
+
+
+10. Создать администратора, если нужен новый
+
+docker compose exec api python manage.py createsuperuser
+
+Если администратор уже есть в дампе, можно этот шаг пропустить.
+
+
+11. Проверить открытие в браузере
+
+Клиентский сайт:
+http://109.172.36.137:3001
+
+React админка:
+http://109.172.36.137:3000
+
+Swagger:
+http://109.172.36.137:8000/api/docs/
+
+Django admin:
+http://109.172.36.137:8000/django-admin/
+
+
+12. Как обновлять проект после новых изменений
+
+cd /var/www/flowers
+git pull
+docker compose up -d --build
+docker compose exec api python manage.py migrate
+docker compose exec api python manage.py collectstatic --noinput
+
+
+13. Полезные команды
+
+Логи API:
+docker compose logs -f api
+
+Логи клиентского сайта:
+docker compose logs -f web
+
+Логи React админки:
+docker compose logs -f frontend
+
+Перезапустить все:
+docker compose restart
+
+Остановить:
+docker compose down
+
+Запустить:
+docker compose up -d
+
+
+14. Важно
+
+1. Клиентский сайт работает на порту 3001.
+2. React админка работает на порту 3000.
+3. API работает на порту 8000.
+4. Для загрузки тестовых данных нужны оба пункта:
+   - восстановить backups/flowers_dump.sql
+   - скопировать backups/media_seed в /app/media
+5. Если после обновления сайта не видно новый логотип, сделай:
+   docker compose up -d --build web
+   и обнови страницу в браузере через Ctrl+F5.
+
