@@ -16,7 +16,7 @@ export default async function AboutPage() {
           </p>
         </div>
         <div className="relative h-[620px] overflow-hidden rounded-[44px] shadow-bloom">
-          <Image src="https://images.unsplash.com/photo-1520763185298-1b434c919102?auto=format&fit=crop&w=1200&q=80" alt="Флористика" fill className="object-cover" sizes="(max-width: 1024px) 100vw, 50vw" />
+          <Image src="/preview.png" alt="Флористика" fill className="object-cover" sizes="(max-width: 1024px) 100vw, 50vw" />
         </div>
       </section>
       <section className="bg-white py-16 text-cocoa">

@@ -23,7 +23,7 @@ git --version
 2. Загрузить проект через Git
 
 cd /var/www
-git clone ССЫЛКА_НА_ТВОЙ_РЕПОЗИТОРИЙ flowers
+git clone https://github.com/Glebandio/Flowers_back.git
 cd flowers
 
 

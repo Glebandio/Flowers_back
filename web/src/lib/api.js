@@ -9,6 +9,7 @@ function baseUrl() {
 
 export function mediaUrl(value) {
   if (!value) return "";
+  if (value.startsWith("/") && !value.startsWith("/media/")) return value;
   if (value.startsWith("http://api:8000")) {
     return value.replace("http://api:8000", publicBaseUrl);
   }
@@ -28,12 +29,16 @@ async function getJson(path) {
 export async function getSiteContent() {
   try {
     const data = await getJson("/api/user/site-content/");
+    let heroIndex = 0;
     return {
       pages: Object.fromEntries((data.pages || []).map((page) => [page.slug, page])),
-      promoBlocks: (data.promo_blocks || []).map((block) => ({
-        ...block,
-        image_url: mediaUrl(block.image_url)
-      })),
+      promoBlocks: (data.promo_blocks || []).map((block) => {
+        const fallbackHeroImage = block.placement === "hero" ? heroSlides[heroIndex++]?.image : "";
+        return {
+          ...block,
+          image_url: mediaUrl(fallbackHeroImage || block.image_url)
+        };
+      }),
       advantages: data.advantages?.length
         ? data.advantages.map((advantage) => ({
             ...advantage,

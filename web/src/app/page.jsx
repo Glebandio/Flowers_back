@@ -18,7 +18,7 @@ export default async function HomePage() {
       <FeatureSlider title="Бестселлеры" subtitle="чаще всего выбирают" items={bestsellers} />
       <section className="relative min-h-screen overflow-hidden bg-cocoa text-white">
         <img
-          src={fullBanner?.image_url || "https://images.unsplash.com/photo-1455659817273-f96807779a8a?auto=format&fit=crop&w=1800&q=80"}
+          src={"/buckets.png"}
           alt="Цветочный баннер"
           className="absolute inset-0 h-full w-full object-cover opacity-75"
         />

@@ -127,17 +127,17 @@ export const heroSlides = [
   {
     title: "НЕ БУКЕТ",
     subtitle: "Собираем цветы как личное сообщение: точно, красиво, без шаблонов.",
-    image: "https://images.unsplash.com/photo-1468327768560-75b778cbb551?auto=format&fit=crop&w=1800&q=80"
+    image: "/roses.png"
   },
   {
     title: "Цветы с характером",
     subtitle: "Готовые букеты, редкие сочетания и композиции по фото для важных моментов.",
-    image: "https://images.unsplash.com/photo-1487070183336-b863922373d4?auto=format&fit=crop&w=1800&q=80"
+    image: "/pions.png"
   },
   {
     title: "Две точки. Один стиль.",
     subtitle: "Проверяйте наличие, выбирайте точку и заказывайте свежие композиции каждый день.",
-    image: "https://images.unsplash.com/photo-1561181286-d3fee7d55364?auto=format&fit=crop&w=1800&q=80"
+    image: "/sunflower.png"
   }
 ];
 
