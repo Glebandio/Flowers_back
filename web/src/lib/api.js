@@ -1,7 +1,17 @@
 import { advantages as fallbackAdvantages, heroSlides, products as fallbackProducts } from "./data";
 
-const publicBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000";
-const serverBaseUrl = process.env.INTERNAL_API_BASE_URL || publicBaseUrl;
+const configuredPublicBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000";
+const serverBaseUrl = process.env.INTERNAL_API_BASE_URL || configuredPublicBaseUrl;
+
+function publicBaseUrl() {
+  if (typeof window !== "undefined") {
+    if (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1") {
+      return `${window.location.protocol}//${window.location.hostname}:8000`;
+    }
+    return configuredPublicBaseUrl;
+  }
+  return configuredPublicBaseUrl;
+}
 
 function baseUrl() {
   return typeof window === "undefined" ? serverBaseUrl : publicBaseUrl;
@@ -10,14 +20,21 @@ function baseUrl() {
 export function mediaUrl(value) {
   if (!value) return "";
   if (value.startsWith("/") && !value.startsWith("/media/")) return value;
+  if (value.startsWith("media/")) return `${publicBaseUrl()}/${value}`;
+  if (value.startsWith("http://localhost:8000")) {
+    return value.replace("http://localhost:8000", publicBaseUrl());
+  }
+  if (value.startsWith("http://127.0.0.1:8000")) {
+    return value.replace("http://127.0.0.1:8000", publicBaseUrl());
+  }
   if (value.startsWith("http://api:8000")) {
-    return value.replace("http://api:8000", publicBaseUrl);
+    return value.replace("http://api:8000", publicBaseUrl());
   }
   if (value.startsWith("https://api:8000")) {
-    return value.replace("https://api:8000", publicBaseUrl);
+    return value.replace("https://api:8000", publicBaseUrl());
   }
   if (value.startsWith("http")) return value;
-  return `${publicBaseUrl}${value}`;
+  return `${publicBaseUrl()}${value}`;
 }
 
 async function getJson(path) {
@@ -108,7 +125,7 @@ export async function getFilterGroups() {
 }
 
 export async function createBouquetRequest(formData) {
-  const response = await fetch(`${publicBaseUrl}/api/user/bouquet-requests/`, {
+  const response = await fetch(`${publicBaseUrl()}/api/user/bouquet-requests/`, {
     method: "POST",
     body: formData
   });

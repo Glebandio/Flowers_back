@@ -3,6 +3,7 @@
 import { Minus, Plus } from "lucide-react";
 import { useState } from "react";
 import { createBouquetRequest } from "@/lib/api";
+import PrivacyConsent from "./PrivacyConsent";
 
 export default function ProductRequestForm({ product }) {
   const isFlower = product.type === "flower";
@@ -85,6 +86,8 @@ export default function ProductRequestForm({ product }) {
         <span className="text-cocoa/60">Итого ориентировочно</span>
         <span className="whitespace-nowrap rounded-full bg-petal px-4 py-2">{total.toLocaleString("ru-RU")} ₽</span>
       </div>
+
+      <PrivacyConsent />
 
       {status === "success" && <p className="rounded-2xl bg-green-50 px-5 py-3 text-sm text-green-700">Заявка отправлена. Мы скоро свяжемся с вами.</p>}
       {error && <p className="rounded-2xl bg-red-50 px-5 py-3 text-sm text-red-700">{error}</p>}

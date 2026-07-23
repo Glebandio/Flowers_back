@@ -3,6 +3,7 @@
 import { Upload } from "lucide-react";
 import { useState } from "react";
 import { createBouquetRequest } from "@/lib/api";
+import PrivacyConsent from "./PrivacyConsent";
 
 export default function CustomBouquetForm() {
   const [fileName, setFileName] = useState("");
@@ -72,6 +73,7 @@ export default function CustomBouquetForm() {
             <span>{fileName || "Прикрепить фото"}</span>
             <input name="photo" type="file" accept="image/*" className="hidden" onChange={(event) => setFileName(event.target.files?.[0]?.name || "")} />
           </label>
+          <PrivacyConsent />
           {status === "success" && <p className="rounded-2xl bg-green-50 px-5 py-3 text-sm text-green-700">Заявка отправлена. Мы скоро свяжемся с вами.</p>}
           {error && <p className="rounded-2xl bg-red-50 px-5 py-3 text-sm text-red-700">{error}</p>}
           <button type="submit" disabled={status === "loading"} className="focus-ring rounded-full bg-cocoa px-7 py-4 text-sm uppercase tracking-[0.18em] text-white transition hover:bg-blush hover:text-cocoa disabled:cursor-not-allowed disabled:opacity-60">

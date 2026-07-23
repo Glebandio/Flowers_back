@@ -4,12 +4,12 @@ services:
       context: ./web
       args:
         INTERNAL_API_BASE_URL: http://api:8000
-        NEXT_PUBLIC_API_BASE_URL: http://109.172.36.137:8000
+        NEXT_PUBLIC_API_BASE_URL: https://back.xn----btbkcyo4bf.xn--p1ai
     environment:
       INTERNAL_API_BASE_URL: http://api:8000
-      NEXT_PUBLIC_API_BASE_URL: http://109.172.36.137:8000
+      NEXT_PUBLIC_API_BASE_URL: https://back.xn----btbkcyo4bf.xn--p1ai
     ports:
-      - "3001:3000"
+      - "127.0.0.1:3001:3000"
     depends_on:
       - api
 
@@ -17,9 +17,9 @@ services:
     build:
       context: ./frontend
       args:
-        VITE_API_BASE_URL: http://109.172.36.137:8000
+        VITE_API_BASE_URL: https://back.xn----btbkcyo4bf.xn--p1ai
     ports:
-      - "3000:80"
+      - "127.0.0.1:3000:80"
     depends_on:
       - api
 
@@ -33,7 +33,7 @@ services:
       - media_data:/app/media
       - static_data:/app/staticfiles
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     depends_on:
       db:
         condition: service_healthy
