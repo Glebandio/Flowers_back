@@ -14,7 +14,7 @@ function publicBaseUrl() {
 }
 
 function baseUrl() {
-  return typeof window === "undefined" ? serverBaseUrl : publicBaseUrl;
+  return typeof window === "undefined" ? serverBaseUrl : publicBaseUrl();
 }
 
 export function mediaUrl(value) {
