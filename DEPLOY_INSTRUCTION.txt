@@ -10,6 +10,14 @@ IP сервера:
 - Swagger: http://109.172.36.137:8000/api/docs/
 - Django admin: http://109.172.36.137:8000/django-admin/
 
+ВНИМАНИЕ: в этой версии исправлены 3 ошибки, из-за которых деплой не работал:
+1) Администратор теперь обязан создать .env из .env.example (шаг 3) — раньше
+   этого не было в инструкции, и docker compose up падал.
+2) Порты в docker-compose.yml открыты наружу (раньше были привязаны к 127.0.0.1
+   и сайт по IP сервера не открывался).
+3) IP сервера добавлен в CORS_ALLOWED_ORIGINS (раньше React-админка получала
+   ошибку CORS при обращении к API).
+
 
 1. Установить Docker, Docker Compose и Git
 
@@ -19,27 +27,55 @@ docker --version
 docker compose version
 git --version
 
+Если Docker не установлен (Ubuntu):
+
+curl -fsSL https://get.docker.com | sudo sh
+sudo usermod -aG docker $USER     (потом выйти из сервера и зайти заново)
+sudo apt-get install -y git
+
 
 2. Загрузить проект через Git
 
 cd /var/www
-git clone https://github.com/Glebandio/Flowers_back.git
+git clone https://github.com/Glebandio/Flowers_back.git flowers
 cd flowers
 
+ВНИМАНИЕ: папка после клонирования называется flowers.
+Дальше все команды выполняются из /var/www/flowers.
 
-3. Проверить настройки
 
-В проекте уже прописан IP 109.172.36.137 в файлах:
-- .env.example
-- docker-compose.yml
+3. Создать файл .env (ОБЯЗАТЕЛЬНЫЙ ШАГ!)
 
-Если IP сервера поменяется, замени 109.172.36.137 на новый IP в этих двух файлах.
+Файл .env НЕ хранится в git (он в .gitignore), поэтому его нужно создать
+из шаблона, иначе docker compose up упадёт с ошибкой
+"env file .env not found":
 
-Для простого запуска по IP оставь:
+cp .env.example .env
+
+Проверь, что в .env есть корректные значения:
 
 DJANGO_DEBUG=True
+DJANGO_ALLOWED_HOSTS=...,109.172.36.137,...,api
+CORS_ALLOWED_ORIGINS=...,http://109.172.36.137:3000,http://109.172.36.137:3001,...
+NEXT_PUBLIC_API_BASE_URL=http://109.172.36.137:8000
+VITE_API_BASE_URL=http://109.172.36.137:8000
 
-Так Django будет отдавать media-файлы товаров через порт 8000.
+ВНИМАНИЕ! Если адрес API для браузера указывал на localhost, сайт и админка
+по IP работать не будут. Проверь эти переменные.
+
+Если IP сервера поменяется, замени 109.172.36.137 на новый IP в двух местах:
+- .env
+- docker-compose.yml (значения по умолчанию NEXT_PUBLIC_API_BASE_URL и VITE_API_BASE_URL)
+
+Почему DJANGO_DEBUG=True:
+
+Так Django будет отдавать media-файлы товаров через порт 8000
+(http://109.172.36.137:8000/media/...). Для боевого режима (DEBUG=False)
+media нужно отдавать отдельным веб-сервером.
+
+Проверь, что файл создан:
+
+ls -la .env
 
 
 4. Открыть порты на сервере
@@ -50,6 +86,9 @@ sudo ufw allow 3001
 sudo ufw allow 3000
 sudo ufw allow 8000
 sudo ufw reload
+
+Если сервер в облаке (Yandex/Hetzner/AWS и т.п.) — те же порты 3000, 3001, 8000
+нужно открыть в Security Group / фаерволе панели облака.
 
 
 5. Собрать и запустить контейнеры
@@ -107,11 +146,19 @@ docker compose exec api find /app/media -type f
 docker compose exec api python manage.py collectstatic --noinput
 
 
-10. Создать администратора, если нужен новый
+10. Пароль администратора
+
+В дампе уже есть superuser с логином +70000000000, но НЕИЗВЕСТНЫМ паролем.
+Задай ему новый пароль:
+
+docker compose exec api python manage.py changepassword +70000000000
+
+Либо создай нового администратора:
 
 docker compose exec api python manage.py createsuperuser
 
-Если администратор уже есть в дампе, можно этот шаг пропустить.
+Вход в React-админку (http://109.172.36.137:3000): в поле «Телефон»
+введи username пользователя (например +70000000000) и пароль.
 
 
 11. Проверить открытие в браузере
@@ -136,6 +183,11 @@ git pull
 docker compose up -d --build
 docker compose exec api python manage.py migrate
 docker compose exec api python manage.py collectstatic --noinput
+
+Если менялся адрес API/IP: после правки .env обязательно пересобери web и frontend
+адрес API «зашивается» на этапе сборки:
+
+docker compose up -d --build web frontend
 
 
 13. Полезные команды
@@ -167,7 +219,41 @@ docker compose up -d
 4. Для загрузки тестовых данных нужны оба пункта:
    - восстановить backups/flowers_dump.sql
    - скопировать backups/media_seed в /app/media
-5. Если после обновления сайта не видно новый логотип, сделай:
+5. Обязательно создай .env из .env.example (шаг 3), иначе контейнеры не стартуют.
+6. Адрес API зашит в web и frontend НА ЭТАПЕ СБОРКИ. Если меняешь IP,
+   правь .env и пересобирай: docker compose up -d --build web frontend
+7. Если после обновления сайта не видно новый логотип, сделай:
    docker compose up -d --build web
    и обнови страницу в браузере через Ctrl+F5.
+8. Синхронизация с Posiflora НЕ перезаписывает ручные поля витрины
+   (bestseller, is_new). Их можно менять в React-админке в разделе
+   «Витрина» или в Django admin.
+
+
+15. Типовые ошибки и решения
+
+Ошибка "env file .env not found" при docker compose up
+   -> Не создан .env. Выполни: cp .env.example .env (шаг 3).
+
+Сайт по IP не открывается (браузер: «сайт недоступен»)
+   -> Порты закрыты (шаг 4) или в docker-compose.yml привязка к 127.0.0.1.
+      Проверь: curl http://127.0.0.1:3001 на самом сервере.
+
+В React-админке ошибка CORS в консоли браузера
+   -> В .env в CORS_ALLOWED_ORIGINS нет http://109.172.36.137:3000.
+      Добавь и перезапусти: docker compose restart api
+
+Сайт/админка открываются, но данных нет, запросы идут на localhost
+   -> Неверный адрес API для браузера. Проверь .env
+      (NEXT_PUBLIC_API_BASE_URL, VITE_API_BASE_URL = http://109.172.36.137:8000)
+      и пересобери: docker compose up -d --build web frontend
+
+502 при обращении к API
+   -> Контейнер api упал. Смотри: docker compose logs -f api
+
+Фото товаров не отображаются (404 на /media/...)
+   -> DJANGO_DEBUG=False либо media не скопированы (шаг 8).
+
+Восстановление БД конфликтует с уже существующими данными
+   -> Для чистой установки: docker compose down -v, затем повтори шаги 5–9.
 

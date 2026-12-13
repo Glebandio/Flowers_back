@@ -4,13 +4,14 @@ services:
       context: ./web
       args:
         INTERNAL_API_BASE_URL: http://api:8000
-        # В браузере клиента — локальный API на порту 8000 (не прод-домен!)
-        NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-http://localhost:8000}
+        # Адрес API, который видит БРАУЗЕР пользователя. Меняйте вместе с IP сервера.
+        NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-http://109.172.36.137:8000}
     environment:
       INTERNAL_API_BASE_URL: http://api:8000
-      NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-http://localhost:8000}
+      NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-http://109.172.36.137:8000}
+    # Слушаем на всех интерфейсах, чтобы сайт был доступен по IP сервера.
     ports:
-      - "127.0.0.1:3001:3000"
+      - "3001:3000"
     depends_on:
       - api
 
@@ -18,9 +19,10 @@ services:
     build:
       context: ./frontend
       args:
-        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:8000}
+        # Адрес API, который видит БРАУЗЕР администратора. Меняйте вместе с IP сервера.
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://109.172.36.137:8000}
     ports:
-      - "127.0.0.1:3000:80"
+      - "3000:80"
     depends_on:
       - api
 
@@ -34,7 +36,7 @@ services:
       - media_data:/app/media
       - static_data:/app/staticfiles
     ports:
-      - "127.0.0.1:8000:8000"
+      - "8000:8000"
     depends_on:
       db:
         condition: service_healthy
