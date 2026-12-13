@@ -106,7 +106,7 @@ function normalizeProduct(product) {
     price: Number(product.price),
     bestseller: product.bestseller,
     isNew: product.is_new ?? product.isNew,
-    image: mediaUrl(product.image)
+    image: mediaUrl(product.image_url || product.external_image_url || product.image)
   };
 }
 

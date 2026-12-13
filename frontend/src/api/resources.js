@@ -34,7 +34,10 @@ export const productApi = {
   create: (payload) => api.post("/api/admin/catalog/products/", payload),
   update: (slug, payload) => api.patch(`/api/admin/catalog/products/${slug}/`, payload),
   remove: (slug) => api.delete(`/api/admin/catalog/products/${slug}/`),
-  stock: (slug) => api.get(`/api/admin/catalog/products/${slug}/stock/`)
+  stock: (slug) => api.get(`/api/admin/catalog/products/${slug}/stock/`),
+  // Быстрое переключение ручных флагов витрины: { bestseller: true } / { is_new: false }
+  setShowcaseFlags: (slug, payload) =>
+    api.patch(`/api/admin/catalog/products/${slug}/showcase-flags/`, payload)
 };
 
 export const inventoryApi = {

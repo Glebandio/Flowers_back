@@ -8,6 +8,10 @@ const nextConfig = {
         hostname: "images.unsplash.com"
       },
       {
+        protocol: "https",
+        hostname: "cdn.posiflora.online"
+      },
+      {
         protocol: "http",
         hostname: "localhost",
         port: "8000"

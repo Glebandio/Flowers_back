@@ -3,6 +3,7 @@ import {
   BarChartOutlined,
   EnvironmentOutlined,
   FileTextOutlined,
+  FireOutlined,
   InboxOutlined,
   LogoutOutlined,
   ProductOutlined,
@@ -18,6 +19,7 @@ import ContentPage from "./pages/ContentPage.jsx";
 import InventoryPage from "./pages/InventoryPage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
 import ProductsPage from "./pages/ProductsPage.jsx";
+import ShowcasePage from "./pages/ShowcasePage.jsx";
 import StoresPage from "./pages/StoresPage.jsx";
 
 const { Header, Sider, Content } = Layout;
@@ -25,6 +27,7 @@ const { Header, Sider, Content } = Layout;
 const menuItems = [
   { key: "/", icon: <BarChartOutlined />, label: "Аналитика" },
   { key: "/products", icon: <ProductOutlined />, label: "Товары" },
+  { key: "/showcase", icon: <FireOutlined />, label: "Витрина" },
   { key: "/categories", icon: <AppstoreOutlined />, label: "Категории" },
   { key: "/content", icon: <FileTextOutlined />, label: "Контент" },
   { key: "/inventory", icon: <InboxOutlined />, label: "Остатки" },
@@ -87,6 +90,7 @@ function ProtectedLayout() {
           <Routes>
             <Route path="/" element={<AnalyticsPage />} />
             <Route path="/products" element={<ProductsPage />} />
+            <Route path="/showcase" element={<ShowcasePage />} />
             <Route path="/categories" element={<CategoriesPage />} />
             <Route path="/content" element={<ContentPage />} />
             <Route path="/inventory" element={<InventoryPage />} />

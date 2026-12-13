@@ -24,6 +24,11 @@ from apps.content.views import (
     PublicSiteContentView,
 )
 from apps.orders.views import AdminBouquetRequestViewSet, PublicBouquetRequestViewSet
+from apps.posiflora.views import (
+    PosifloraHealthView,
+    PosifloraRecordViewSet,
+    PosifloraSyncStateViewSet,
+)
 
 public_router = DefaultRouter()
 public_router.register("catalog/categories", PublicCategoryViewSet, basename="public-category")
@@ -40,6 +45,8 @@ admin_router.register("bouquet-requests", AdminBouquetRequestViewSet, basename="
 admin_router.register("content/pages", AdminPageContentViewSet, basename="admin-page-content")
 admin_router.register("content/promo-blocks", AdminPromoBlockViewSet, basename="admin-promo-block")
 admin_router.register("content/advantages", AdminAdvantageViewSet, basename="admin-advantage")
+admin_router.register("posiflora/sync-state", PosifloraSyncStateViewSet, basename="admin-posiflora-sync-state")
+admin_router.register("posiflora/records", PosifloraRecordViewSet, basename="admin-posiflora-record")
 
 urlpatterns = [
     path("django-admin/", admin.site.urls),
@@ -54,9 +61,11 @@ urlpatterns = [
     path("api/user/analytics/track/", TrackEventView.as_view(), name="track-event"),
     path("api/admin/", include(admin_router.urls)),
     path("api/admin/analytics/", AdminAnalyticsView.as_view(), name="admin-analytics"),
+    path("api/admin/posiflora/health/", PosifloraHealthView.as_view(), name="admin-posiflora-health"),
 ]
 
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
 
 if settings.DEBUG:
     urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
+

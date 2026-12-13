@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Django
+*.sqlite3
+db.sqlite3
+/media/
+/staticfiles/
+.env
+.env.local
+
+# Frontend
+node_modules/
+.next/
+/dist/
+*.log
+
+# macOS
+.DS_Store

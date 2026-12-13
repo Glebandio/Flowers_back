@@ -94,6 +94,19 @@ export default function ProductsPage() {
     load();
   };
 
+  // Быстрое переключение витринных флагов прямо из таблицы.
+  const toggleFlag = async (record, field, value) => {
+    setItems((prev) => prev.map((item) => (item.id === record.id ? { ...item, [field]: value } : item)));
+    try {
+      await productApi.setShowcaseFlags(record.slug, { [field]: value });
+    } catch {
+      setItems((prev) =>
+        prev.map((item) => (item.id === record.id ? { ...item, [field]: !value } : item))
+      );
+      messageApi.error("Не удалось сохранить флаг");
+    }
+  };
+
   const startEdit = (record) => {
     setEditing(record);
     form.setFieldsValue({
@@ -179,8 +192,23 @@ export default function ProductsPage() {
               title: "Общий остаток",
               render: (_, record) => record.inventory.reduce((sum, item) => sum + item.quantity, 0)
             },
-            { title: "Бестселлер", dataIndex: "bestseller", render: (value) => <Switch checked={value} disabled /> },
-            { title: "Новинка", dataIndex: "is_new", render: (value) => <Switch checked={value} disabled /> },
+            {
+              title: "Бестселлер",
+              dataIndex: "bestseller",
+              render: (value, record) => (
+                <Switch
+                  checked={value}
+                  onChange={(checked) => toggleFlag(record, "bestseller", checked)}
+                />
+              )
+            },
+            {
+              title: "Новинка",
+              dataIndex: "is_new",
+              render: (value, record) => (
+                <Switch checked={value} onChange={(checked) => toggleFlag(record, "is_new", checked)} />
+              )
+            },
             { title: "Активен", dataIndex: "is_active", render: (value) => <Switch checked={value} disabled /> },
             {
               title: "",

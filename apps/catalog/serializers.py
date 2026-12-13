@@ -87,6 +87,7 @@ class ProductSerializer(serializers.ModelSerializer):
     category_name = serializers.CharField(source="category.name", read_only=True)
     category_names = serializers.SerializerMethodField()
     filter_option_names = serializers.SerializerMethodField()
+    image_url = serializers.SerializerMethodField()
 
     class Meta:
         model = Product
@@ -104,6 +105,8 @@ class ProductSerializer(serializers.ModelSerializer):
             "description",
             "price",
             "image",
+            "image_url",
+            "external_image_url",
             "bestseller",
             "is_new",
             "is_active",
@@ -112,6 +115,13 @@ class ProductSerializer(serializers.ModelSerializer):
             "updated_at",
         )
         extra_kwargs = {"slug": {"required": False, "allow_blank": True}}
+
+    def get_image_url(self, obj):
+        """Итоговый URL картинки: загруженная вручную важнее импортированной из Posiflora."""
+        if obj.image:
+            request = self.context.get("request")
+            return request.build_absolute_uri(obj.image.url) if request else obj.image.url
+        return obj.external_image_url or ""
 
     def create(self, validated_data):
         if not validated_data.get("slug"):

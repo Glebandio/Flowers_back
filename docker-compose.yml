@@ -4,10 +4,11 @@ services:
       context: ./web
       args:
         INTERNAL_API_BASE_URL: http://api:8000
-        NEXT_PUBLIC_API_BASE_URL: https://back.xn----btbkcyo4bf.xn--p1ai
+        # В браузере клиента — локальный API на порту 8000 (не прод-домен!)
+        NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-http://localhost:8000}
     environment:
       INTERNAL_API_BASE_URL: http://api:8000
-      NEXT_PUBLIC_API_BASE_URL: https://back.xn----btbkcyo4bf.xn--p1ai
+      NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-http://localhost:8000}
     ports:
       - "127.0.0.1:3001:3000"
     depends_on:
@@ -17,7 +18,7 @@ services:
     build:
       context: ./frontend
       args:
-        VITE_API_BASE_URL: https://back.xn----btbkcyo4bf.xn--p1ai
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:8000}
     ports:
       - "127.0.0.1:3000:80"
     depends_on:
@@ -27,7 +28,7 @@ services:
     build: .
     command: gunicorn flower_shop.wsgi:application --bind 0.0.0.0:8000
     env_file:
-      - .env.example
+      - .env
     volumes:
       - .:/app
       - media_data:/app/media

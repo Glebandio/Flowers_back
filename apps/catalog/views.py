@@ -1,5 +1,5 @@
 from django.db.models import Sum
-from rest_framework import permissions, viewsets
+from rest_framework import permissions, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
@@ -92,6 +92,25 @@ class AdminProductViewSet(viewsets.ModelViewSet):
         total = product.inventory_items.aggregate(total=Sum("quantity"))["total"] or 0
         serializer = InventoryItemSerializer(product.inventory_items.select_related("store"), many=True)
         return Response({"total_quantity": total, "by_store": serializer.data})
+
+    @action(detail=True, methods=["patch"], url_path="showcase-flags")
+    def showcase_flags(self, request, slug=None):
+        """Быстрое переключение ручных флагов витрины: bestseller / is_new.
+
+        Отдельный эндпоинт, чтобы из React-админки не отправлять весь объект товара.
+        """
+        product = self.get_object()
+        allowed = {"bestseller", "is_new"}
+        updates = {field: request.data[field] for field in allowed if field in request.data}
+        if not updates:
+            return Response(
+                {"detail": "Передайте хотя бы одно из полей: bestseller, is_new."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        for field, value in updates.items():
+            setattr(product, field, bool(value))
+        product.save(update_fields=list(updates.keys()) + ["updated_at"])
+        return Response(ProductSerializer(product, context={"request": request}).data)
 
 
 class AdminInventoryViewSet(viewsets.ModelViewSet):

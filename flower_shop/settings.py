@@ -32,6 +32,7 @@ INSTALLED_APPS = [
     "apps.orders",
     "apps.analytics",
     "apps.content",
+    "apps.posiflora",
 ]
 
 MIDDLEWARE = [
@@ -130,3 +131,30 @@ SPECTACULAR_SETTINGS = {
     "SERVE_INCLUDE_SCHEMA": False,
     "COMPONENT_SPLIT_REQUEST": True,
 }
+
+# --- Интеграция с Posiflora ---
+# Домен клиента Posiflora, например: https://myshop.posiflora.com
+POSIFLORA_DOMAIN = os.getenv("POSIFLORA_DOMAIN", "").strip()
+# API-ключ, выданный администратором в панели Posiflora (заголовок X-Api-Key)
+POSIFLORA_API_KEY = os.getenv("POSIFLORA_API_KEY", "").strip()
+POSIFLORA_TIMEOUT = int(os.getenv("POSIFLORA_TIMEOUT", "30"))
+POSIFLORA_MAX_RETRIES = int(os.getenv("POSIFLORA_MAX_RETRIES", "4"))
+POSIFLORA_PAGE_SIZE = int(os.getenv("POSIFLORA_PAGE_SIZE", "300"))  # Posiflora: max 300
+# Перезатягивать окно в часах при инкрементальной синхронизации (запас на расхождение часов)
+POSIFLORA_SYNC_OVERLAP_HOURS = int(os.getenv("POSIFLORA_SYNC_OVERLAP_HOURS", "1"))
+# Какие сущности синхронизировать (через запятую), по умолчанию — все
+POSIFLORA_SYNC_ENTITIES = [
+    entity.strip()
+    for entity in os.getenv(
+        "POSIFLORA_SYNC_ENTITIES",
+        "stores,categories,bouquets,inventory_items,stock,orders,customers",
+    ).split(",")
+    if entity.strip()
+]
+# Автоматически создавать отсутствующие категории/точки при импорте товаров
+POSIFLORA_CREATE_MISSING_REFS = os.getenv("POSIFLORA_CREATE_MISSING_REFS", "True").lower() == "true"
+# Импортированные из Posiflora товары помечать как активные
+POSIFLORA_PRODUCTS_ACTIVE = os.getenv("POSIFLORA_PRODUCTS_ACTIVE", "True").lower() == "true"
+# Импортированные из Posiflora заказы/клиенты хранить как сырые записи (без маппинга в доменные модели)
+POSIFLORA_MIRROR_ORDERS = os.getenv("POSIFLORA_MIRROR_ORDERS", "True").lower() == "true"
+
